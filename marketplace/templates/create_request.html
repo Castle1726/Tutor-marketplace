@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Post a Request</title>
+</head>
+<body>
+    {% include "core/_authenticated_navigation.html" %}
+
+    <h1>Post a Tutoring Request</h1>
+
+    <!-- Show the fields defined in forms.py. -->
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Submit Request</button>
+    </form>
+
+    <p>
+        <a href="{% url 'student_home' %}">
+            Back to dashboard
+        </a>
+    </p>
+
+</body>
+</html>

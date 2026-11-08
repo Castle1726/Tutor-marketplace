@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PeerTutor Marketplace</title>
+</head>
+<body>
+    {% include "core/_authenticated_navigation.html" %}
+
+    <h1>Marketplace</h1>
+    <p>Browse tutoring requests from other students.</p>
+
+    <a href="{% url 'create_request' %}">Post a Request</a>
+
+    <hr>
+
+    <!-- Let students filter and sort requests. -->
+    <h2>Filter Requests</h2>
+
+    <form method="get">
+        <p>
+            <label>Subject:</label>
+            <input type="text" name="subject" value="{{ subject }}">
+        </p>
+
+        <p>
+            <label>Availability:</label>
+            <select name="availability">
+                <option value="">Any day</option>
+                {% for day, label in availability_days %}
+                    <option value="{{ day }}" {% if availability == day %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label>Maximum Budget:</label>
+            <input type="number" name="max_budget"
+                   min="0" step="0.01" value="{{ max_budget }}">
+        </p>
+
+        <p>
+            <label>Sort by:</label>
+            <select name="sort">
+                <option value="newest" {% if sort == "newest" %}selected{% endif %}>
+                    Newest
+                </option>
+                <option value="budget_low" {% if sort == "budget_low" %}selected{% endif %}>
+                    Lowest Budget
+                </option>
+                <option value="budget_high" {% if sort == "budget_high" %}selected{% endif %}>
+                    Highest Budget
+                </option>
+            </select>
+        </p>
+
+        <button type="submit">Apply Filters</button>
+        <a href="{% url 'marketplace_list' %}">Clear Filters</a>
+    </form>
+
+    <hr>
+
+    <h2>Student Requests</h2>
+
+    {% for item in requests %}
+        <div>
+            <h3>{{ item.subject }}</h3>
+            <p><strong>Student:</strong> {{ item.student }}</p>
+            <p><strong>Availability:</strong> {{ item.availability }}</p>
+            <p><strong>Budget:</strong> ${{ item.budget }}</p>
+            <p><strong>Description:</strong> {{ item.description }}</p>
+            <p>Posted: {{ item.created_at }}</p>
+            <p>
+                <a href="{% url 'create_application' item.pk %}">
+                    Apply
+                </a>
+            </p>
+        </div>
+        <hr>
+    {% empty %}
+        <p>No tutoring requests match your filters.</p>
+    {% endfor %}
+
+</body>
+</html>

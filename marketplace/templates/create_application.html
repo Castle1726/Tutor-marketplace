@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Application for {{ tutoring_request.subject }}</title>
+</head>
+<body>
+    {% include "core/_authenticated_navigation.html" %}
+
+    <h1>Apply to help with {{ tutoring_request.subject }}</h1>
+
+    <!-- Show the fields defined in forms.py. -->
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Submit application</button>
+    </form>
+
+    <p>
+        <a href="{% url 'marketplace_list' %}">
+            Back to Marketplace
+        </a>
+    </p>
+
+</body>
+</html>

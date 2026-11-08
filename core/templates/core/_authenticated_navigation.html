@@ -1,0 +1,15 @@
+<nav aria-label="Main navigation" style="display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem;">
+    <a href="{% url 'student_home' %}">Dashboard</a>
+    {% if user.is_tutor %}
+        <a href="{% url 'marketplace_list' %}">Marketplace</a>
+        <a href="{% url 'tutor_profile' %}">My tutor profile</a>
+    {% elif tutor_application or user.tutor_application %}
+        <a href="{% url 'tutor_application_status' %}">Tutor application status</a>
+    {% else %}
+        <a href="{% url 'tutor_application_create' %}">Apply to become a tutor</a>
+    {% endif %}
+    <form method="post" action="{% url 'logout' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" style="border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer;">Log out</button>
+    </form>
+</nav>
