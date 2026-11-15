@@ -1,0 +1,6 @@
+venv/
+pycache/
+*.pyc
+*.sqlite3
+media/
+coverage_report/
