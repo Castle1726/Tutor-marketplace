@@ -99,8 +99,12 @@ WSGI_APPLICATION = "marketplace.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": "tutorlink_database",
+        'USER': 'admin',
+        'PASSWORD': 'Underwood_tutor',
+        'HOST':'database-1.czeei2w0omu4.us-east-2.rds.amazonaws.com',
+        'PORT': '3306',
     }
 }
 
