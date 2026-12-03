@@ -1,4 +1,4 @@
-<nav aria-label="Main navigation" style="display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem;">
+<nav class="main-nav" aria-label="Main navigation">
     <a href="{% url 'student_home' %}">Dashboard</a>
     {% if user.is_tutor %}
         <a href="{% url 'marketplace_list' %}">Marketplace</a>
@@ -8,8 +8,8 @@
     {% else %}
         <a href="{% url 'tutor_application_create' %}">Apply to become a tutor</a>
     {% endif %}
-    <form method="post" action="{% url 'logout' %}" style="display: inline;">
+    <form class="nav-logout" method="post" action="{% url 'logout' %}">
         {% csrf_token %}
-        <button type="submit" style="border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer;">Log out</button>
+        <button type="submit">Log out</button>
     </form>
 </nav>

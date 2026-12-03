@@ -1,27 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Post a Request</title>
-</head>
-<body>
-    {% include "core/_authenticated_navigation.html" %}
+{% extends "core/base.html" %}
 
-    <h1>Post a Tutoring Request</h1>
-
-    <!-- Show the fields defined in forms.py. -->
+{% block title %}Post a request — PeerTutor{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">Find the right support</p>
+        <h1>Post a tutoring request</h1>
+        <p>Give tutors the details they need to understand how they can help.</p>
+    </div>
+</header>
+<section class="panel content-narrow">
     <form method="post">
         {% csrf_token %}
-        {{ form.as_p }}
-
-        <button type="submit">Submit Request</button>
+        {% if form.non_field_errors %}<div class="alert alert-danger form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="field {% if field.name == 'description' %}field-wide{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {% for error in field.errors %}<p class="text-danger small">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="heading-actions">
+            <button type="submit" class="button">Publish request <span aria-hidden="true">→</span></button>
+            <a class="button button-secondary" href="{% url 'student_home' %}">Cancel</a>
+        </div>
     </form>
-
-    <p>
-        <a href="{% url 'student_home' %}">
-            Back to dashboard
-        </a>
-    </p>
-
-</body>
-</html>
+</section>
+{% endblock %}

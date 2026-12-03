@@ -97,16 +97,44 @@ WSGI_APPLICATION = "marketplace.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": "tutorlink_database",
-        'USER': 'admin',
-        'PASSWORD': 'Underwood_tutor',
-        'HOST':'database-1.czeei2w0omu4.us-east-2.rds.amazonaws.com',
-        'PORT': '3306',
+DATABASE_ENGINE = os.environ.get(
+    "DB_ENGINE",
+    "django.db.backends.mysql",
+)
+if DATABASE_ENGINE == "django.db.backends.sqlite3":
+    DATABASES = {
+        "default": {
+            "ENGINE": DATABASE_ENGINE,
+            "NAME": os.environ.get("DB_NAME", BASE_DIR / "db.sqlite3"),
+        }
     }
-}
+elif DATABASE_ENGINE == "django.db.backends.mysql":
+    required_database_settings = ("DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST")
+    missing_database_settings = [
+        setting
+        for setting in required_database_settings
+        if not os.environ.get(setting)
+    ]
+    if missing_database_settings:
+        raise ImproperlyConfigured(
+            "Set the following environment variables to connect to MySQL: "
+            + ", ".join(missing_database_settings)
+        )
+
+    DATABASES = {
+        "default": {
+            "ENGINE": DATABASE_ENGINE,
+            "NAME": os.environ["DB_NAME"],
+            "USER": os.environ["DB_USER"],
+            "PASSWORD": os.environ["DB_PASSWORD"],
+            "HOST": os.environ["DB_HOST"],
+            "PORT": os.environ.get("DB_PORT", "3306"),
+        }
+    }
+else:
+    raise ImproperlyConfigured(
+        "DB_ENGINE must be django.db.backends.mysql or django.db.backends.sqlite3."
+    )
 
 
 # Password validation
@@ -143,7 +171,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 
 
 # Email

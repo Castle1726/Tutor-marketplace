@@ -2,12 +2,53 @@ from decimal import Decimal
 import re
 
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
 from django.test import Client, TestCase
 from django.urls import reverse
 
 from core.models import Application, TutoringRequest
 from .forms import TutoringRequestForm
-from .models import Tutor
+from .models import Tutor, TutorBooking
+
+
+class TutorBookingConstraintTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.student = user_model.objects.create_user(
+            username="bookingstudent",
+            password="testpass123",
+            student_id="S050",
+        )
+        self.tutor = Tutor.objects.create(
+            name="Booking tutor",
+            subject="Math",
+            bio="Tutor bio",
+            hourly_rate=Decimal("20.00"),
+        )
+
+    def create_booking(self, status):
+        return TutorBooking.objects.create(
+            student=self.student,
+            tutor=self.tutor,
+            session_date="2026-12-10",
+            session_time="14:00",
+            status=status,
+        )
+
+    def test_active_slot_is_unique_and_cancelled_slot_can_be_rebooked(self):
+        self.create_booking("cancelled")
+        self.create_booking("cancelled")
+        booking = self.create_booking("pending")
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                self.create_booking("confirmed")
+
+        booking.status = "cancelled"
+        booking.save(update_fields=["status"])
+        replacement = self.create_booking("pending")
+
+        self.assertEqual(replacement.status, "pending")
 
 
 class MarketplaceFilterTests(TestCase):

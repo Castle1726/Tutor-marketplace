@@ -2,7 +2,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
@@ -103,7 +103,11 @@ def student_home(request):
     else:
         form = TutoringRequestForm()
 
-    tutoring_requests = TutoringRequest.objects.filter(student=request.user).order_by('-id')
+    tutoring_requests = (
+        TutoringRequest.objects.filter(student=request.user)
+        .annotate(application_count=Count("applications"))
+        .order_by("-id")
+    )
     context = {
         "applications": request.user.applications.all(),
         "student_name": request.user.first_name or request.user.username,

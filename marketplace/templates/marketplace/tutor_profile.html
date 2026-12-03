@@ -1,22 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ tutor.name }} - Tutor Profile</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    {% include "core/_authenticated_navigation.html" %}
-    <main class="container mt-5" style="max-width: 720px;">
-        <h1 class="h3 mb-4">{{ tutor.name }}</h1>
-        <section class="card card-body">
-            <p><strong>Courses and subjects:</strong> {{ tutor.subject }}</p>
-            <p><strong>Bio:</strong> {{ tutor.bio }}</p>
-            <p><strong>Hourly rate:</strong> ${{ tutor.hourly_rate }}</p>
-            <p><strong>Experience:</strong> {{ tutor.experience_years }} years</p>
-            <p><strong>Languages:</strong> {{ tutor.languages }}</p>
-            <p class="mb-0"><strong>Availability:</strong> {{ tutor.availability }}</p>
-        </section>
-    </main>
-</body>
-</html>
+{% extends "core/base.html" %}
+
+{% block title %}{{ tutor.name }} — PeerTutor{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">Meet your tutor</p>
+        <h1>Tutor profile</h1>
+        <p>A little about the person behind the lessons.</p>
+    </div>
+    {% if user.is_tutor and user == tutor.user %}
+        <a class="button button-secondary" href="{% url 'student_home' %}">Back to dashboard</a>
+    {% endif %}
+</header>
+<section class="panel">
+    <div class="profile-top">
+        <div class="avatar">
+            {% if tutor.profile_image %}<img src="{{ tutor.profile_image }}" alt="{{ tutor.name }}’s profile">
+            {% else %}{{ tutor.name|first|upper }}{% endif %}
+        </div>
+        <div>
+            <p class="eyebrow mb-0">PeerTutor{% if tutor.background_checked %} · Background checked{% endif %}</p>
+            <h2 class="mb-0">{{ tutor.name }}</h2>
+            <p class="muted mb-0">{{ tutor.subject }}</p>
+        </div>
+    </div>
+    <div class="profile-stats">
+        <div class="stat"><strong>${{ tutor.hourly_rate }}</strong><span>Hourly rate</span></div>
+        <div class="stat"><strong>{{ tutor.experience_years }}</strong><span>Years of experience</span></div>
+        <div class="stat"><strong>{{ tutor.languages|default:"English" }}</strong><span>Languages</span></div>
+    </div>
+    <div class="detail-box">
+        <span>About {{ tutor.name|truncatewords:1 }}</span>
+        <p>{{ tutor.bio|default:"This tutor hasn’t added a bio yet." }}</p>
+    </div>
+    <div class="detail-box mt-3">
+        <span>Availability</span>
+        <p>{{ tutor.availability|default:"Contact for availability" }}</p>
+    </div>
+</section>
+{% endblock %}

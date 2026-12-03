@@ -1,87 +1,86 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>PeerTutor Marketplace</title>
-</head>
-<body>
-    {% include "core/_authenticated_navigation.html" %}
+{% extends "core/base.html" %}
 
-    <h1>Marketplace</h1>
-    <p>Browse tutoring requests from other students.</p>
+{% block title %}Tutor marketplace — PeerTutor{% endblock %}
+{% block main_class %}page-wrap page-wrap-wide{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">Find your next student</p>
+        <h1>Tutor marketplace</h1>
+        <p>Explore open requests from students and find a subject, schedule, and budget that fit you.</p>
+    </div>
+    <a class="button button-secondary" href="{% url 'tutor_profile' %}">View my profile</a>
+</header>
 
-    <a href="{% url 'create_request' %}">Post a Request</a>
+<div class="filter-layout">
+    <aside class="panel filter-panel" aria-labelledby="filter-heading">
+        <p class="eyebrow">Make it yours</p>
+        <h2 id="filter-heading">Filter requests</h2>
+        <form method="get">
+            <div class="form-field">
+                <label for="subject-filter">Subject</label>
+                <input id="subject-filter" type="search" name="subject" value="{{ subject }}" placeholder="e.g. Biology">
+            </div>
+            <div class="form-field">
+                <label for="availability-filter">Available day</label>
+                <select id="availability-filter" name="availability">
+                    <option value="">Any day</option>
+                    {% for day, label in availability_days %}
+                        <option value="{{ day }}" {% if availability == day %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="budget-filter">Maximum budget</label>
+                <input id="budget-filter" type="number" name="max_budget" min="0" step="0.01" value="{{ max_budget }}" placeholder="$ —">
+            </div>
+            <div class="form-field">
+                <label for="sort-filter">Sort by</label>
+                <select id="sort-filter" name="sort">
+                    <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest first</option>
+                    <option value="budget_low" {% if sort == "budget_low" %}selected{% endif %}>Lowest budget</option>
+                    <option value="budget_high" {% if sort == "budget_high" %}selected{% endif %}>Highest budget</option>
+                </select>
+            </div>
+            <button class="button w-100" type="submit">Show requests</button>
+            <p class="text-center mt-3 mb-0"><a class="small" href="{% url 'marketplace_list' %}">Clear all filters</a></p>
+        </form>
+    </aside>
 
-    <hr>
-
-    <!-- Let students filter and sort requests. -->
-    <h2>Filter Requests</h2>
-
-    <form method="get">
-        <p>
-            <label>Subject:</label>
-            <input type="text" name="subject" value="{{ subject }}">
-        </p>
-
-        <p>
-            <label>Availability:</label>
-            <select name="availability">
-                <option value="">Any day</option>
-                {% for day, label in availability_days %}
-                    <option value="{{ day }}" {% if availability == day %}selected{% endif %}>
-                        {{ label }}
-                    </option>
-                {% endfor %}
-            </select>
-        </p>
-
-        <p>
-            <label>Maximum Budget:</label>
-            <input type="number" name="max_budget"
-                   min="0" step="0.01" value="{{ max_budget }}">
-        </p>
-
-        <p>
-            <label>Sort by:</label>
-            <select name="sort">
-                <option value="newest" {% if sort == "newest" %}selected{% endif %}>
-                    Newest
-                </option>
-                <option value="budget_low" {% if sort == "budget_low" %}selected{% endif %}>
-                    Lowest Budget
-                </option>
-                <option value="budget_high" {% if sort == "budget_high" %}selected{% endif %}>
-                    Highest Budget
-                </option>
-            </select>
-        </p>
-
-        <button type="submit">Apply Filters</button>
-        <a href="{% url 'marketplace_list' %}">Clear Filters</a>
-    </form>
-
-    <hr>
-
-    <h2>Student Requests</h2>
-
-    {% for item in requests %}
-        <div>
-            <h3>{{ item.subject }}</h3>
-            <p><strong>Student:</strong> {{ item.student }}</p>
-            <p><strong>Availability:</strong> {{ item.availability }}</p>
-            <p><strong>Budget:</strong> ${{ item.budget }}</p>
-            <p><strong>Description:</strong> {{ item.description }}</p>
-            <p>Posted: {{ item.created_at }}</p>
-            <p>
-                <a href="{% url 'create_application' item.pk %}">
-                    Apply
-                </a>
-            </p>
+    <section aria-labelledby="request-results-heading">
+        <div class="results-header">
+            <h2 id="request-results-heading">Open requests <span class="tag">{{ requests|length }}</span></h2>
+            <a class="button-link" href="{% url 'student_home' %}">My dashboard →</a>
         </div>
-        <hr>
-    {% empty %}
-        <p>No tutoring requests match your filters.</p>
-    {% endfor %}
-
-</body>
-</html>
+        <div class="marketplace-list">
+            {% for item in requests %}
+                <article class="card marketplace-card">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Looking for a tutor</p>
+                            <h3>{{ item.subject }}</h3>
+                        </div>
+                        <span class="budget">${{ item.budget }}</span>
+                    </div>
+                    <p>{{ item.description|default:"The student hasn't added a description yet."|truncatewords:35 }}</p>
+                    <div class="request-meta">
+                        <span>◷ {{ item.availability }}</span>
+                        <span>Posted {{ item.created_at|date:"M j, Y" }}</span>
+                        <span>By {{ item.student.first_name|default:item.student.username }}</span>
+                    </div>
+                    <div class="heading-actions">
+                        <a class="button" href="{% url 'create_application' item.pk %}">Apply to tutor <span aria-hidden="true">→</span></a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">⌕</div>
+                    <h3>No requests found</h3>
+                    <p class="muted">Try widening your filters. New tutoring requests will show up here.</p>
+                    <a class="button button-secondary button-small" href="{% url 'marketplace_list' %}">Clear filters</a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

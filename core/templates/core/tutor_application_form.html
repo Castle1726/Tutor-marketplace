@@ -1,19 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Tutor Application</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    {% include "core/_authenticated_navigation.html" %}
-    <main class="container mt-5" style="max-width: 640px;">
-        <h1 class="h3 mb-4">Apply to be a tutor</h1>
-        <form method="post" class="card card-body">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn btn-primary">Submit application</button>
-        </form>
-    </main>
-</body>
-</html>
+{% extends "core/base.html" %}
+
+{% block title %}Become a tutor — PeerTutor{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">Share what you know</p>
+        <h1>Apply to become a tutor</h1>
+        <p>Tell us about your experience and the subjects you’d like to teach.</p>
+    </div>
+</header>
+<section class="panel content-narrow">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="field {% if field.name == 'bio' or field.name == 'additional_info' %}field-wide{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {% for error in field.errors %}<p class="text-danger small">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="button">Submit tutor application</button>
+    </form>
+</section>
+{% endblock %}

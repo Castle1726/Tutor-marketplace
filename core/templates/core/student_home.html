@@ -1,105 +1,118 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Student Dashboard - UTRGV Peer Tutoring</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    {% include "core/_authenticated_navigation.html" %}
-    <main class="container py-4">
-        <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
-            <div>
-                <p class="text-primary fw-semibold mb-1">Student dashboard</p>
-                <h1 class="h2 mb-0">Welcome, {{ student_name }}</h1>
-            </div>
-            <a class="btn btn-primary" href="#new-request">Post a tutoring request</a>
-        </header>
+{% extends "core/base.html" %}
 
-        <section id="new-request" class="card shadow-sm mb-4" aria-labelledby="new-request-heading">
-            <div class="card-body">
-                <h2 id="new-request-heading" class="h5">Post a tutoring request</h2>
-                <p class="text-muted">Tell tutors what subject you need help with and when you are available.</p>
-                <form method="post">
-                    {% csrf_token %}
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
-                    {% endif %}
-                    <div class="row g-3">
-                        {% for field in form %}
-                            <div class="col-12 {% if field.name != 'description' %}col-md-6{% endif %}">
-                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                                {{ field }}
-                                {% for error in field.errors %}
-                                    <div class="text-danger small">{{ error }}</div>
-                                {% endfor %}
-                            </div>
-                        {% endfor %}
-                    </div>
-                    <button type="submit" class="btn btn-primary mt-3">Submit tutoring request</button>
-                </form>
-            </div>
-        </section>
+{% block title %}Dashboard — PeerTutor{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">Your learning hub</p>
+        <h1>Welcome, {{ student_name }}.</h1>
+        <p>Manage your tutoring requests, connect with tutors, and keep your learning moving.</p>
+    </div>
+    <div class="heading-actions">
+        <a class="button button-secondary" href="{% url 'marketplace_list' %}">Explore requests</a>
+        <a class="button" href="#new-request">Post a request <span aria-hidden="true">↗</span></a>
+    </div>
+</header>
 
-        {% if tutor_application %}
-            <div class="alert alert-info">
-                Tutor application status: <strong>{{ tutor_application.get_status_display }}</strong>.
-                <a href="{% url 'tutor_application_status' %}">View application</a>
-            </div>
-        {% elif not user.is_tutor %}
-            <p>
-                <a class="btn btn-outline-primary" href="{% url 'tutor_application_create' %}">
-                    Apply to become a tutor
-                </a>
-            </p>
-        {% endif %}
+{% if tutor_application %}
+    <div class="notice notice-info mb-4">
+        Your tutor application is <strong>{{ tutor_application.get_status_display|lower }}</strong>.
+        <a href="{% url 'tutor_application_status' %}">View your application</a>
+    </div>
+{% elif not user.is_tutor %}
+    <div class="notice notice-info mb-4">
+        Want to help another student succeed? <a href="{% url 'tutor_application_create' %}">Apply to become a tutor</a>.
+    </div>
+{% endif %}
 
-        <section class="card shadow-sm mb-4" aria-labelledby="requests-heading">
-            <div class="card-header bg-dark text-white">
-                <h2 id="requests-heading" class="h5 mb-0">My Tutoring Requests</h2>
+<div class="dashboard-grid">
+    <div class="dashboard-stack">
+        <section class="panel" id="new-request" aria-labelledby="new-request-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Tell tutors what you need</p>
+                    <h2 id="new-request-heading">Post a tutoring request</h2>
+                </div>
             </div>
-            <div class="card-body">
-                {% for tutoring_request in tutoring_requests %}
-                    <div class="border-bottom py-2">
-                        <h6>
-                            <a href="{% url 'tutoring_request_detail' tutoring_request.pk %}">
-                                {{ tutoring_request.subject }}
-                            </a>
-                        </h6>
-                        <p class="mb-1">Availability: {{ tutoring_request.availability }}</p>
-                        <p class="mb-1">Budget: ${{ tutoring_request.budget }}</p>
-                        <p class="text-muted mb-0">
-                            {% if tutoring_request.is_open %}Open{% else %}Closed{% endif %}
-                        </p>
-                    </div>
-                {% empty %}
-                    <p class="text-muted mb-0">You haven't posted any tutoring requests yet.</p>
-                {% endfor %}
-            </div>
+            <p class="muted">Share the subject, your schedule, and your budget. Tutors can then apply to help.</p>
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="alert alert-danger form-errors">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="form-grid">
+                    {% for field in form %}
+                        <div class="field {% if field.name == 'description' %}field-wide{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}<p class="text-danger small">{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="button">Submit tutoring request <span aria-hidden="true">→</span></button>
+            </form>
         </section>
 
         {% if user.is_tutor %}
-            <section class="card shadow-sm" aria-labelledby="applied-requests-heading">
-                <div class="card-header bg-dark text-white">
-                    <h2 id="applied-requests-heading" class="h5 mb-0">My Tutor Applications</h2>
+            <section class="panel" aria-labelledby="applications-heading">
+                <div class="section-heading">
+                    <h2 id="applications-heading">My tutor applications</h2>
+                    <span class="tag">{{ applications|length }}</span>
                 </div>
-                <div class="card-body">
+                <div class="request-list">
                     {% for application in applications %}
-                        <div class="border-bottom py-2">
-                            <h3 class="h6">{{ application.tutoring_request.subject }}</h3>
-                            <p class="mb-1">Availability: {{ application.tutoring_request.availability }}</p>
-                            <p class="mb-1">Budget: ${{ application.tutoring_request.budget }}</p>
-                            <p class="text-muted mb-0">Application status: {{ application.get_status_display }}</p>
+                        <article class="application-item">
+                            <div class="section-heading">
+                                <h3>{{ application.tutoring_request.subject }}</h3>
+                                <span class="status-pill {% if application.status != 'accepted' %}tag-neutral{% endif %}">Application status: {{ application.get_status_display }}</span>
+                            </div>
+                            <div class="request-meta">
+                                <span>{{ application.tutoring_request.availability }}</span>
+                                <span>Budget ${{ application.tutoring_request.budget }}</span>
+                            </div>
                             {% if application.status == "accepted" %}
-                                <a href="{% url 'application_messages' application.pk %}">Open conversation</a>
+                                <a class="button button-secondary button-small mt-3" href="{% url 'application_messages' application.pk %}">Open conversation</a>
                             {% endif %}
-                        </div>
+                        </article>
                     {% empty %}
-                        <p class="text-muted mb-0">You haven't applied to any tutoring requests yet.</p>
+                        <div class="empty-state">
+                            <div class="empty-icon" aria-hidden="true">✦</div>
+                            <h3>No applications yet</h3>
+                            <p class="muted mb-0">Browse the marketplace and find a student you can help.</p>
+                        </div>
                     {% endfor %}
                 </div>
             </section>
         {% endif %}
-    </main>
-</body>
-</html>
+    </div>
+
+    <section class="panel" aria-labelledby="requests-heading">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Your activity</p>
+                <h2 id="requests-heading">My requests</h2>
+            </div>
+            <span class="tag">{{ tutoring_requests|length }}</span>
+        </div>
+        <div class="request-list">
+            {% for tutoring_request in tutoring_requests %}
+                <article class="request-item">
+                    <div class="section-heading">
+                        <h3><a href="{% url 'tutoring_request_detail' tutoring_request.pk %}">{{ tutoring_request.subject }}</a></h3>
+                        <span class="status-pill {% if not tutoring_request.is_open %}status-closed{% endif %}">{% if tutoring_request.is_open %}Open{% else %}Closed{% endif %}</span>
+                    </div>
+                    <p class="muted small">{{ tutoring_request.availability }}</p>
+                    <div class="request-meta">
+                        <span>Budget ${{ tutoring_request.budget }}</span>
+                        <span>{{ tutoring_request.application_count }} tutor{{ tutoring_request.application_count|pluralize }} applied</span>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">＋</div>
+                    <h3>Your first request starts here</h3>
+                    <p class="muted mb-0">Tell tutors which subject you’re working on and when you’re free.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

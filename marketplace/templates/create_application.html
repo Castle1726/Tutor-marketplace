@@ -1,27 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Application for {{ tutoring_request.subject }}</title>
-</head>
-<body>
-    {% include "core/_authenticated_navigation.html" %}
+{% extends "core/base.html" %}
 
-    <h1>Apply to help with {{ tutoring_request.subject }}</h1>
-
-    <!-- Show the fields defined in forms.py. -->
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-
-        <button type="submit">Submit application</button>
-    </form>
-
-    <p>
-        <a href="{% url 'marketplace_list' %}">
-            Back to Marketplace
-        </a>
-    </p>
-
-</body>
-</html>
+{% block title %}Apply — {{ tutoring_request.subject }}{% endblock %}
+{% block content %}
+<p><a class="button-link" href="{% url 'marketplace_list' %}">← Back to marketplace</a></p>
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">Make a connection</p>
+        <h1>Apply to help with {{ tutoring_request.subject }}</h1>
+        <p>Introduce yourself and let the student know how you can help.</p>
+    </div>
+</header>
+<div class="dashboard-grid">
+    <section class="panel">
+        <h2>Send your application</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {% for error in field.errors %}<p class="text-danger small">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="button">Submit application</button>
+        </form>
+    </section>
+    <aside class="card">
+        <p class="eyebrow">Student request</p>
+        <h2>{{ tutoring_request.subject }}</h2>
+        <p>{{ tutoring_request.description|default:"No description provided." }}</p>
+        <div class="request-meta">
+            <span>{{ tutoring_request.availability }}</span>
+            <span class="budget">${{ tutoring_request.budget }} budget</span>
+        </div>
+    </aside>
+</div>
+{% endblock %}

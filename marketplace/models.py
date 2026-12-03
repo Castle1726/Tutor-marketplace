@@ -54,13 +54,21 @@ class TutorBooking(models.Model):
         default="pending",
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    active_slot = models.GeneratedField(
+        expression=models.Case(
+            models.When(status="cancelled", then=models.Value(None)),
+            default=models.Value(1),
+            output_field=models.IntegerField(),
+        ),
+        output_field=models.IntegerField(null=True),
+        db_persist=True,
+    )
 
     class Meta:
         ordering = ["session_date", "session_time"]
         constraints = [
             models.UniqueConstraint(
-                condition=~models.Q(status="cancelled"),
-                fields=["tutor", "session_date", "session_time"],
+                fields=["tutor", "session_date", "session_time", "active_slot"],
                 name="unique_active_tutor_time_slot",
             )
         ]

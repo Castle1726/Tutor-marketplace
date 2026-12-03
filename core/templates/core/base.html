@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f4">
+    <title>{% block title %}PeerTutor — UTRGV{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'core/styles.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="nav-wrap">
+            <a class="brand" href="{% if user.is_authenticated %}{% url 'student_home' %}{% else %}{% url 'login' %}{% endif %}" aria-label="PeerTutor home">
+                <span class="brand-mark" aria-hidden="true">P</span>
+                <span>Peer<span class="brand-accent">Tutor</span><small>UTRGV learning community</small></span>
+            </a>
+            {% if user.is_authenticated %}
+                {% include "core/_authenticated_navigation.html" %}
+            {% else %}
+                <nav class="guest-nav" aria-label="Main navigation">
+                    <a href="{% url 'login' %}">Sign in</a>
+                    <a class="button button-small" href="{% url 'signup' %}">Create account</a>
+                </nav>
+            {% endif %}
+        </div>
+    </header>
+    {% if messages %}
+        <div class="message-stack" role="status" aria-live="polite">
+            {% for message in messages %}
+                <div class="notice notice-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <main id="main-content" class="{% block main_class %}page-wrap{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>PeerTutor <span aria-hidden="true">·</span> UTRGV</span>
+            <span>Learn together. Grow together.</span>
+        </div>
+    </footer>
+</body>
+</html>
