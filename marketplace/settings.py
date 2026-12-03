@@ -99,7 +99,7 @@ WSGI_APPLICATION = "marketplace.wsgi.application"
 
 DATABASE_ENGINE = os.environ.get(
     "DB_ENGINE",
-    "django.db.backends.mysql",
+    "django.db.backends.sqlite3" if DEBUG else "django.db.backends.mysql",
 )
 if DATABASE_ENGINE == "django.db.backends.sqlite3":
     DATABASES = {

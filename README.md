@@ -17,8 +17,8 @@ Install the requirements:
 pip install -r requirements.txt
 ```
 
-Configure the AWS MySQL connection in your environment. `DB_ENGINE` defaults to
-MySQL; keep database credentials out of source control:
+For AWS RDS, configure the MySQL connection in your environment. Local development
+defaults to SQLite; keep database credentials out of source control:
 
 ```bash
 export DB_ENGINE=django.db.backends.mysql
