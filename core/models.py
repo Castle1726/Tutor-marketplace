@@ -67,9 +67,27 @@ class TutorApplication(models.Model):
                     "availability": self.availability,
                 },
             )
-            if not created and not profile.is_active:
+            if not created:
+                profile.name = self.name
+                profile.subject = self.courses
+                profile.bio = self.bio
+                profile.hourly_rate = self.hourly_rate
+                profile.experience_years = self.experience_years
+                profile.languages = self.languages
+                profile.availability = self.availability
                 profile.is_active = True
-                profile.save(update_fields=["is_active"])
+                profile.save(
+                    update_fields=[
+                        "name",
+                        "subject",
+                        "bio",
+                        "hourly_rate",
+                        "experience_years",
+                        "languages",
+                        "availability",
+                        "is_active",
+                    ]
+                )
         else:
             Tutor.objects.filter(user=self.user, is_active=True).update(is_active=False)
 

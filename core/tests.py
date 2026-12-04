@@ -77,6 +77,46 @@ class TutorApplicationModelTests(TestCase):
         tutor.refresh_from_db()
         self.assertFalse(tutor.is_active)
 
+    def test_approved_application_updates_existing_tutor_profile(self):
+        application = TutorApplication.objects.create(
+            user=self.user,
+            courses="CS 3340",
+            name="Original Tutor",
+            bio="Original bio",
+            hourly_rate=Decimal("25.00"),
+            experience_years=2,
+            languages="English",
+            availability="Weekday evenings",
+        )
+        application.status = TutorApplication.APPROVED
+        application.save()
+
+        tutor = Tutor.objects.get(user=self.user)
+        tutor.profile_image = "https://example.com/profile.png"
+        tutor.background_checked = True
+        tutor.save(update_fields=["profile_image", "background_checked"])
+
+        application.courses = "CS 3340, MATH 1401"
+        application.name = "Updated Tutor"
+        application.bio = "Updated bio"
+        application.hourly_rate = Decimal("30.00")
+        application.experience_years = 4
+        application.languages = "English, Spanish"
+        application.availability = "Weekend mornings"
+        application.save()
+
+        tutor.refresh_from_db()
+        self.assertEqual(tutor.subject, "CS 3340, MATH 1401")
+        self.assertEqual(tutor.name, "Updated Tutor")
+        self.assertEqual(tutor.bio, "Updated bio")
+        self.assertEqual(tutor.hourly_rate, Decimal("30.00"))
+        self.assertEqual(tutor.experience_years, 4)
+        self.assertEqual(tutor.languages, "English, Spanish")
+        self.assertEqual(tutor.availability, "Weekend mornings")
+        self.assertTrue(tutor.is_active)
+        self.assertEqual(tutor.profile_image, "https://example.com/profile.png")
+        self.assertTrue(tutor.background_checked)
+
 
 class TutorApplicationAdminTests(TestCase):
     def test_staff_can_see_submitted_applications_in_admin(self):
