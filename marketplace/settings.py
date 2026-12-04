@@ -32,10 +32,13 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
         "ALLOWED_HOSTS",
-        "localhost,127.0.0.1,tutor-app-group-9.onrender.com",
+        "localhost,127.0.0.1,tutor-app-group-9.onrender.com,tutor-marketplace-qqtk.onrender.com",
     ).split(",")
     if host.strip()
 ]
+render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if render_hostname and render_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_hostname)
 
 
 CSRF_TRUSTED_ORIGINS = [
