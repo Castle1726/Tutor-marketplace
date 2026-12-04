@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+
+{% block title %}Edit tutor profile — PeerTutor{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">Keep your information up to date</p>
+        <h1>Edit tutor profile</h1>
+        <p>Update the details students see on your profile.</p>
+    </div>
+</header>
+<section class="panel content-narrow">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="field {% if field.name == 'bio' or field.name == 'availability' %}field-wide{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {% for error in field.errors %}<p class="text-danger small">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="button">Save profile</button>
+        <a class="button button-secondary" href="{% url 'tutor_profile' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

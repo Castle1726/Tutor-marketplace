@@ -9,7 +9,10 @@
         <p>A little about the person behind the lessons.</p>
     </div>
     {% if user.is_tutor and user == tutor.user %}
-        <a class="button button-secondary" href="{% url 'student_home' %}">Back to dashboard</a>
+        <div>
+            <a class="button" href="{% url 'edit_tutor_profile' %}">Edit profile</a>
+            <a class="button button-secondary" href="{% url 'student_home' %}">Back to dashboard</a>
+        </div>
     {% endif %}
 </header>
 <section class="panel">

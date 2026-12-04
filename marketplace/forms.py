@@ -1,6 +1,7 @@
 from django import forms
 from core.forms import TutoringRequestForm
 from core.models import Application
+from .models import Tutor
 
 
 class ApplicationForm(forms.ModelForm):
@@ -15,3 +16,18 @@ class ApplicationForm(forms.ModelForm):
                 "placeholder": "example: I have experience tutoring for that class."
             }),
         }
+
+
+class TutorProfileForm(forms.ModelForm):
+    class Meta:
+        model = Tutor
+        fields = [
+            "name",
+            "subject",
+            "bio",
+            "hourly_rate",
+            "experience_years",
+            "languages",
+            "availability",
+            "profile_image",
+        ]

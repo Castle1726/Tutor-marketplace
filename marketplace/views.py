@@ -2,11 +2,12 @@
 from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 
-from core.models import Application, TutoringRequest
-from .forms import ApplicationForm, TutoringRequestForm
+from core.models import Application, TutorApplication, TutoringRequest
+from .forms import ApplicationForm, TutorProfileForm, TutoringRequestForm
 from .models import Tutor
 
 
@@ -92,6 +93,52 @@ def tutor_profile(request):
 
     tutor = get_object_or_404(Tutor, user=request.user, is_active=True)
     return render(request, "marketplace/tutor_profile.html", {"tutor": tutor})
+
+
+@login_required
+def edit_tutor_profile(request):
+    if not request.user.is_tutor:
+        return redirect("student_home")
+
+    tutor = get_object_or_404(Tutor, user=request.user, is_active=True)
+    if request.method == "POST":
+        form = TutorProfileForm(request.POST, instance=tutor)
+        if form.is_valid():
+            with transaction.atomic():
+                tutor = form.save()
+                try:
+                    application = request.user.tutor_application
+                except TutorApplication.DoesNotExist:
+                    application = None
+
+                if application and application.status == TutorApplication.APPROVED:
+                    application.name = tutor.name
+                    application.courses = tutor.subject
+                    application.bio = tutor.bio
+                    application.hourly_rate = tutor.hourly_rate
+                    application.experience_years = tutor.experience_years
+                    application.languages = tutor.languages
+                    application.availability = tutor.availability
+                    application.save(
+                        update_fields=[
+                            "name",
+                            "courses",
+                            "bio",
+                            "hourly_rate",
+                            "experience_years",
+                            "languages",
+                            "availability",
+                        ]
+                    )
+            return redirect("tutor_profile")
+    else:
+        form = TutorProfileForm(instance=tutor)
+
+    return render(
+        request,
+        "marketplace/tutor_profile_edit.html",
+        {"form": form},
+    )
 
 
 @login_required

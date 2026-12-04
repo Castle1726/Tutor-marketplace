@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from core.models import Application, TutoringRequest
+from core.models import Application, TutorApplication, TutoringRequest
 from .forms import TutoringRequestForm
 from .models import Tutor, TutorBooking
 
@@ -379,6 +379,61 @@ class MarketplaceApplicationFlowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Charlie")
         self.assertContains(response, "Experienced tutor")
+        self.assertNotContains(response, reverse("edit_tutor_profile"))
+
+    def test_tutor_can_edit_own_profile_and_approved_application(self):
+        application = TutorApplication.objects.create(
+            user=self.tutor_user,
+            courses=self.tutor.subject,
+            name=self.tutor.name,
+            bio=self.tutor.bio,
+            hourly_rate=self.tutor.hourly_rate,
+            experience_years=self.tutor.experience_years,
+            status=TutorApplication.APPROVED,
+        )
+
+        response = self.client.get(reverse("tutor_profile"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("edit_tutor_profile"))
+
+        response = self.client.post(
+            reverse("edit_tutor_profile"),
+            {
+                "name": "Updated Charlie",
+                "subject": "Math, Physics",
+                "bio": "Updated tutor bio",
+                "hourly_rate": "22.50",
+                "experience_years": "7",
+                "languages": "English, Spanish",
+                "availability": "Weekends",
+                "profile_image": "https://example.com/charlie.png",
+            },
+        )
+
+        self.assertRedirects(response, reverse("tutor_profile"))
+        self.tutor.refresh_from_db()
+        application.refresh_from_db()
+        self.assertEqual(self.tutor.name, "Updated Charlie")
+        self.assertEqual(self.tutor.subject, "Math, Physics")
+        self.assertEqual(self.tutor.bio, "Updated tutor bio")
+        self.assertEqual(self.tutor.hourly_rate, Decimal("22.50"))
+        self.assertEqual(self.tutor.experience_years, 7)
+        self.assertEqual(self.tutor.languages, "English, Spanish")
+        self.assertEqual(self.tutor.availability, "Weekends")
+        self.assertEqual(
+            self.tutor.profile_image,
+            "https://example.com/charlie.png",
+        )
+        self.assertEqual(application.name, self.tutor.name)
+        self.assertEqual(application.courses, self.tutor.subject)
+
+    def test_non_tutor_cannot_edit_tutor_profile(self):
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("edit_tutor_profile"))
+
+        self.assertRedirects(response, reverse("student_home"))
 
     def test_student_cannot_view_inactive_tutor_profile(self):
         self.tutor.is_active = False

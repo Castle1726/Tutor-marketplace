@@ -23,11 +23,8 @@ urlpatterns = [
     path("marketplace/", views.marketplace_list, name="marketplace_list"),
     path("marketplace/new/", views.create_request, name="create_request"),
     path("tutor/profile/", views.tutor_profile, name="tutor_profile"),
+    path("tutor/profile/edit/", views.edit_tutor_profile, name="edit_tutor_profile",),
     path("tutors/<int:pk>/", views.tutor_public_profile, name="tutor_public_profile"),
-    path(
-        "marketplace/<int:pk>/application/",
-        views.create_application,
-        name="create_application",
-    ),
+    path("marketplace/<int:pk>/application/", views.create_application, name="create_application",),
     path("", include("core.urls")),
 ]
