@@ -346,7 +346,7 @@ class StudentHomeViewTests(TestCase):
             response,
             reverse("tutoring_request_detail", args=[tutoring_request.pk]),
         )
-        self.assertContains(
+        self.assertNotContains(
             response,
             reverse("delete_tutoring_request", args=[tutoring_request.pk]),
         )
