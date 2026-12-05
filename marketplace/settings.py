@@ -12,10 +12,13 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -44,6 +47,8 @@ if render_hostname and render_hostname not in ALLOWED_HOSTS:
 CSRF_TRUSTED_ORIGINS = [
     "https://localhost:8000",
     "http://localhost:8000",
+    "https://tutor-marketplace-qqtk.onrender.com",
+    "https://*.app.github.dev",
 ]
 
 if not DEBUG:
@@ -101,44 +106,33 @@ WSGI_APPLICATION = "marketplace.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASE_ENGINE = os.environ.get(
-    "DB_ENGINE",
-    "django.db.backends.sqlite3" if DEBUG else "django.db.backends.mysql",
+required_database_settings = (
+    "PGDATABASE",
+    "PGUSER",
+    "PGPASSWORD",
+    "PGHOST",
 )
-if DATABASE_ENGINE == "django.db.backends.sqlite3":
-    DATABASES = {
-        "default": {
-            "ENGINE": DATABASE_ENGINE,
-            "NAME": os.environ.get("DB_NAME", BASE_DIR / "db.sqlite3"),
-        }
-    }
-elif DATABASE_ENGINE == "django.db.backends.mysql":
-    required_database_settings = ("DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST")
-    missing_database_settings = [
-        setting
-        for setting in required_database_settings
-        if not os.environ.get(setting)
-    ]
-    if missing_database_settings:
-        raise ImproperlyConfigured(
-            "Set the following environment variables to connect to MySQL: "
-            + ", ".join(missing_database_settings)
-        )
-
-    DATABASES = {
-        "default": {
-            "ENGINE": DATABASE_ENGINE,
-            "NAME": os.environ["DB_NAME"],
-            "USER": os.environ["DB_USER"],
-            "PASSWORD": os.environ["DB_PASSWORD"],
-            "HOST": os.environ["DB_HOST"],
-            "PORT": os.environ.get("DB_PORT", "3306"),
-        }
-    }
-else:
+missing_database_settings = [
+    setting
+    for setting in required_database_settings
+    if not os.environ.get(setting)
+]
+if missing_database_settings:
     raise ImproperlyConfigured(
-        "DB_ENGINE must be django.db.backends.mysql or django.db.backends.sqlite3."
+        "Set the following PostgreSQL environment variables: "
+        + ", ".join(missing_database_settings)
     )
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ["PGDATABASE"],
+        "USER": os.environ["PGUSER"],
+        "PASSWORD": os.environ["PGPASSWORD"],
+        "HOST": os.environ["PGHOST"],
+        "PORT": os.environ.get("PGPORT", "5432"),
+    }
+}
 
 
 # Password validation

@@ -4,3 +4,6 @@ pycache/
 *.sqlite3
 media/
 coverage_report/
+.env
+.env.*
+!.env.example

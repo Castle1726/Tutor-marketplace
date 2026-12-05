@@ -17,19 +17,19 @@ Install the requirements:
 pip install -r requirements.txt
 ```
 
-For AWS RDS, configure the MySQL connection in your environment. Local development
-defaults to SQLite; keep database credentials out of source control:
+For Railway, configure the `PG*` variables supplied by Railway in the Django service:
 
 ```bash
-export DB_ENGINE=django.db.backends.mysql
-export DB_NAME=your_database
-export DB_USER=your_user
-export DB_PASSWORD=your_password
-export DB_HOST=your_rds_endpoint
-export DB_PORT=3306
+export PGDATABASE=railway
+export PGUSER=postgres
+export PGPASSWORD=your_password
+export PGHOST=postgres.railway.internal
+export PGPORT=5432
 ```
 
-Apply migrations to the configured AWS database:
+Keep the PostgreSQL credentials out of source control.
+
+Apply migrations to the configured Railway database:
 
 ```bash
 python manage.py migrate
@@ -42,10 +42,10 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-## Tests and local SQLite
+## Tests
 
-To run tests against a temporary local SQLite database instead of AWS:
+Run the test suite against the configured PostgreSQL database:
 
 ```bash
-DB_ENGINE=django.db.backends.sqlite3 ./venv/bin/python manage.py test
+python manage.py test
 ```
