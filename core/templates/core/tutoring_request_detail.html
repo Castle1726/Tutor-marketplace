@@ -11,6 +11,10 @@
     </div>
     <span class="status-pill {% if not tutoring_request.is_open %}status-closed{% endif %}">{% if tutoring_request.is_open %}Open for applications{% else %}Request closed{% endif %}</span>
 </header>
+<form method="post" action="{% url 'delete_tutoring_request' tutoring_request.pk %}" class="mb-4" onsubmit="return confirm('Delete this tutoring request? This cannot be undone.');">
+    {% csrf_token %}
+    <button type="submit" class="button button-danger">Delete request</button>
+</form>
 <div class="detail-grid mb-4">
     <div class="detail-box"><span>Availability</span><p>{{ tutoring_request.availability }}</p></div>
     <div class="detail-box"><span>Budget</span><p>${{ tutoring_request.budget }}</p></div>

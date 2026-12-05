@@ -143,6 +143,18 @@ def tutoring_request_detail(request, pk):
 
 @login_required
 @require_POST
+def delete_tutoring_request(request, pk):
+    tutoring_request = get_object_or_404(
+        TutoringRequest,
+        pk=pk,
+        student=request.user,
+    )
+    tutoring_request.delete()
+    return redirect("student_home")
+
+
+@login_required
+@require_POST
 def accept_tutor_application(request, pk, application_pk):
     with transaction.atomic():
         tutoring_request = get_object_or_404(

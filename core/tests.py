@@ -346,6 +346,10 @@ class StudentHomeViewTests(TestCase):
             response,
             reverse("tutoring_request_detail", args=[tutoring_request.pk]),
         )
+        self.assertContains(
+            response,
+            reverse("delete_tutoring_request", args=[tutoring_request.pk]),
+        )
 
     def test_student_without_tutor_application_sees_apply_link(self):
         response = self.client.get(reverse("student_home"))
@@ -398,6 +402,70 @@ class StudentHomeViewTests(TestCase):
         self.assertContains(response, "Weekdays")
         self.assertContains(response, "$25.00")
         self.assertContains(response, "No tutors have applied yet.")
+        self.assertContains(
+            response,
+            reverse("delete_tutoring_request", args=[tutoring_request.pk]),
+        )
+
+    def test_student_can_delete_their_request_and_related_applications(self):
+        tutoring_request = TutoringRequest.objects.create(
+            student=self.user,
+            subject="Math",
+            availability="Weekdays",
+            budget=Decimal("25.00"),
+        )
+        tutor = User.objects.create_user(
+            username="deleteapplicant",
+            password="StrongPass!6384",
+            student_id="S131",
+        )
+        application = Application.objects.create(
+            tutor=tutor,
+            tutoring_request=tutoring_request,
+        )
+
+        response = self.client.post(
+            reverse("delete_tutoring_request", args=[tutoring_request.pk])
+        )
+
+        self.assertRedirects(response, reverse("student_home"))
+        self.assertFalse(TutoringRequest.objects.filter(pk=tutoring_request.pk).exists())
+        self.assertFalse(Application.objects.filter(pk=application.pk).exists())
+
+    def test_student_cannot_delete_another_students_request(self):
+        other_user = User.objects.create_user(
+            username="deleteowner",
+            password="StrongPass!6384",
+            student_id="S132",
+        )
+        tutoring_request = TutoringRequest.objects.create(
+            student=other_user,
+            subject="Private request",
+            availability="Weekdays",
+            budget=Decimal("25.00"),
+        )
+
+        response = self.client.post(
+            reverse("delete_tutoring_request", args=[tutoring_request.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(TutoringRequest.objects.filter(pk=tutoring_request.pk).exists())
+
+    def test_delete_request_route_rejects_get(self):
+        tutoring_request = TutoringRequest.objects.create(
+            student=self.user,
+            subject="Math",
+            availability="Weekdays",
+            budget=Decimal("25.00"),
+        )
+
+        response = self.client.get(
+            reverse("delete_tutoring_request", args=[tutoring_request.pk])
+        )
+
+        self.assertEqual(response.status_code, 405)
+        self.assertTrue(TutoringRequest.objects.filter(pk=tutoring_request.pk).exists())
 
     def test_student_can_see_tutor_applications_and_comments(self):
         tutoring_request = TutoringRequest.objects.create(
