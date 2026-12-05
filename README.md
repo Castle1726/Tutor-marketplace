@@ -1,6 +1,6 @@
-# UTRGV Peer Tutoring
+# UTRGV CampusTutor
 
-PeerTutor connects UTRGV students looking for tutoring with peers who can help.
+CampusTutor connects UTRGV students looking for tutoring with peers who can help.
 
 ## Setup
 

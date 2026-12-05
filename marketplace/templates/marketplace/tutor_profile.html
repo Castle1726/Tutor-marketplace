@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
 
-{% block title %}{{ tutor.name }} — PeerTutor{% endblock %}
+{% block title %}{{ tutor.name }} — CampusTutor{% endblock %}
 {% block content %}
 <header class="page-heading">
     <div>
@@ -22,7 +22,7 @@
             {% else %}{{ tutor.name|first|upper }}{% endif %}
         </div>
         <div>
-            <p class="eyebrow mb-0">PeerTutor{% if tutor.background_checked %} · Background checked{% endif %}</p>
+            <p class="eyebrow mb-0">CampusTutor{% if tutor.background_checked %} · Background checked{% endif %}</p>
             <h2 class="mb-0">{{ tutor.name }}</h2>
             <p class="muted mb-0">{{ tutor.subject }}</p>
         </div>

@@ -1,12 +1,12 @@
 {% extends "core/base.html" %}
 
-{% block title %}Tutor application — PeerTutor{% endblock %}
+{% block title %}Tutor application — CampusTutor{% endblock %}
 {% block content %}
 <header class="page-heading">
     <div>
         <p class="eyebrow">Your tutor journey</p>
         <h1>Your application</h1>
-        <p>Here’s the information you shared with the PeerTutor team.</p>
+        <p>Here’s the information you shared with the CampusTutor team.</p>
     </div>
     {% if application.status == "approved" %}
         <a class="button" href="{% url 'tutor_profile' %}">View your tutor profile</a>
